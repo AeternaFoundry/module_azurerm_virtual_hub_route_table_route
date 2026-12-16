@@ -33,6 +33,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.virtual_hub_route_table_routes : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.route_table_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.virtual_hub_route_table_routes : (
         length(v.name) > 0
       )
     ])
@@ -52,7 +60,15 @@ EOT
         contains(["CIDR", "ResourceId", "Service"], v.destinations_type)
       )
     ])
-    error_message = "must be one of: CIDR, ResourceId, Service"
+    error_message = "must be one of: \"CIDR\", \"ResourceId\", \"Service\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.virtual_hub_route_table_routes : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.next_hop))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -60,8 +76,7 @@ EOT
         v.next_hop_type == null || (contains(["ResourceId"], v.next_hop_type))
       )
     ])
-    error_message = "must be one of: ResourceId"
+    error_message = "must be one of: \"ResourceId\""
   }
-  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
